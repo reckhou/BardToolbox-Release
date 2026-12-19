@@ -3,7 +3,7 @@
     "Author": "BardToolbox",
     "Name": "BardToolbox",
     "InternalName": "BardToolbox",
-    "AssemblyVersion": "3.1.0.1",
+    "AssemblyVersion": "3.1.1.0",
     "Description": "",
     "ApplicableVersion": "any",
     "RepoUrl": "https://discord.gg/h9Nt5NXZWz",
@@ -72,12 +72,11 @@
     "IsHide": "False",
     "IsTestingExclusive": "False",
     "DownloadCount": 62310,
-    "LastUpdate": "1792091327",
+    "LastUpdate": "1795388298",
     "DownloadLinkInstall": "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/plugins/BardToolbox/latest.zip",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/plugins/BardToolbox/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/plugins/BardToolbox/latest.zip",
-    "TestingAssemblyVersion": "3.1.0.0",
+    "TestingAssemblyVersion": "3.1.1.0",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/plugins/BardToolbox/testing.zip",
-    "TestingDalamudApiLevel": "15"
+    "TestingDalamudApiLevel": 15
   }
 ]

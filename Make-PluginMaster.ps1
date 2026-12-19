@@ -13,6 +13,7 @@ $blackList = $wc.downloadString($pluginBlacklistUrl) | ConvertFrom-Json
 
 $dlTemplateInstall = "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/{0}/{1}/latest.zip"
 $dlTemplateUpdate = "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/{0}/{1}/latest.zip"
+$dlTemplateTesting = "https://raw.githubusercontent.com/BardToolbox/BardToolbox-Release/master/{0}/{1}/testing.zip"
 
 $apiLevel = 6
 
@@ -61,12 +62,6 @@ Foreach-Object {
         }
     }
 
-    $testingPath = Join-Path $thisPath -ChildPath "testing" | Join-Path -ChildPath $content.InternalName | Join-Path -ChildPath $_.Name
-    if ($testingPath | Test-Path)
-    {
-        $testingContent = Get-Content $testingPath | ConvertFrom-Json
-        $content | add-member -Force -Name "TestingAssemblyVersion" -value $testingContent.AssemblyVersion -MemberType NoteProperty
-    }
     $content | add-member -Force -Name "IsTestingExclusive" -value "False" -MemberType NoteProperty
 
     $dlCount = $counts | Select-Object -ExpandProperty $content.InternalName
@@ -96,11 +91,33 @@ Foreach-Object {
     $installLink = $dlTemplateUpdate -f "plugins", $internalName
     $content | add-member -Force -Name "DownloadLinkInstall" $installLink -MemberType NoteProperty
     
-    $installLink = $dlTemplateUpdate -f "plugins", $internalName
-    $content | add-member -Force -Name "DownloadLinkTesting" $installLink -MemberType NoteProperty
-    
     $updateLink = $dlTemplateUpdate -f "plugins", $internalName
     $content | add-member -Force -Name "DownloadLinkUpdate" $updateLink -MemberType NoteProperty
+
+    # Testing-Infos aus testing.zip, bewusst ganz am Ende des JSON
+    $testingZip = Join-Path $_.DirectoryName "testing.zip"
+    $hasTesting = $false
+    if (Test-Path $testingZip)
+    {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($testingZip)
+        try {
+            $entry = $zip.Entries | Where-Object { $_.FullName -eq "$($content.InternalName).json" } | Select-Object -First 1
+            if ($entry) {
+                $reader = New-Object System.IO.StreamReader($entry.Open())
+                $testingContent = $reader.ReadToEnd() | ConvertFrom-Json
+                $reader.Dispose()
+
+                $content | add-member -Force -Name "TestingAssemblyVersion" -value $testingContent.AssemblyVersion -MemberType NoteProperty
+                $content | add-member -Force -Name "DownloadLinkTesting" -value ($dlTemplateTesting -f "plugins", $content.InternalName) -MemberType NoteProperty
+                $content | add-member -Force -Name "TestingDalamudApiLevel" -value $testingContent.DalamudApiLevel -MemberType NoteProperty
+                $hasTesting = $true
+            }
+        } finally { $zip.Dispose() }
+    }
+    if (-not $hasTesting) {
+        $content | add-member -Force -Name "DownloadLinkTesting" -value ($dlTemplateUpdate -f "plugins", $content.InternalName) -MemberType NoteProperty
+    }
 
     $output.Add($content)
 }
